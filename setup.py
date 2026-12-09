@@ -2,7 +2,10 @@ import sys
 import os
 from cx_Freeze import setup, Executable
 
-base = "Win32GUI" if sys.platform == "win32" else None
+is_win = sys.platform == "win32"
+is_mac = sys.platform == "darwin"
+
+base = "Win32GUI" if is_win else None
 
 submodule_path = os.path.abspath("torrent_health_and_investment")
 sys.path.append(submodule_path)
@@ -10,9 +13,12 @@ sys.path.append(submodule_path)
 include_files = [
     ("logging_config.json", "logging_config.json"),
     ("ui/", "ui/"),
-    ("libsodium.dll", "libsodium.dll"),
     ("crowdsourced_learn_to_rank/ltr-benchmarking/", "ltr-benchmarking/"),
 ]
+if is_win:
+    include_files.append(("libsodium.dll", "libsodium.dll"))
+elif is_mac:
+    include_files.append(("libsodium.dylib", "libsodium.dylib"))
 
 packages = [
     "aiohttp",
@@ -64,6 +70,11 @@ dll_excludes = [
     "Qt6Pdf.dll",
     "Qt6Designer.dll",
     "Qt6VirtualKeyboard.dll",
+    "libqsqlodbc.dylib",
+    "libiodbc.2.dylib",
+    "libqsqlpsql.dylib",
+    "libqsqlmysql.dylib",
+    "libqsqlmimer.dylib",
 ]
 
 build_exe_options = {
@@ -85,7 +96,7 @@ setup(
         Executable(
             "main.py",
             base=base,
-            target_name="SuperorganismExperiment.exe"
+            target_name="SuperorganismExperiment.exe" if is_win else "SuperorganismExperiment",
         )
     ],
 )
